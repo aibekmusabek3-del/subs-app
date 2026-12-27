@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0c0c0e" />
+  <meta name="color-scheme" content="dark" />
+  <title>Подписки — заметки и напоминания</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg?v=1" />
+  <link rel="apple-touch-icon" href="./icon-192.png?v=1" />
+  <link rel="stylesheet" href="./styles.css?v=3" />
+</head>
+<body data-surface="matte">
+  <div class="surface-bg" aria-hidden="true"></div>
+
+  <div class="app">
+    <!-- Header -->
+    <header class="top-bar">
+      <div class="title-wrap">
+        <h1 class="page-title">Подписки</h1>
+        <div class="subtitle" id="headerSub">Напоминания по дате</div>
+      </div>
+
+      <div class="top-actions">
+        <button class="pill-btn notify-btn" id="notifyBtn" type="button" title="Системные напоминания" aria-label="Уведомления">
+          <span class="dot" id="notifyDot"></span>
+          <svg class="bell-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"></path>
+            <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+          </svg>
+          <span class="notify-label" id="notifyLabel">Уведомления</span>
+        </button>
+        <button class="pill-btn pill-accent add-top-btn" id="addTopBtn" type="button" aria-label="Добавить подписку">+ <span class="add-label">Подписка</span></button>
+        <button class="icon-btn" id="menuBtn" type="button" aria-label="Настройки и бэкап" title="Настройки и бэкап">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Summary Strip -->
+    <section class="kpi-strip" aria-label="Сводка по подпискам">
+      <div class="kpi-card">
+        <b id="kpiActive">0</b>
+        <span>Активных</span>
+      </div>
+      <div class="kpi-card">
+        <b id="kpiSoon" class="c-warn">0</b>
+        <span>Скоро</span>
+      </div>
+      <div class="kpi-card">
+        <b id="kpiOverdue" class="c-danger">0</b>
+        <span>Просрочено</span>
+      </div>
+      <div class="kpi-card">
+        <b id="kpiInactive" class="c-muted">0</b>
+        <span>Отключено</span>
+      </div>
+    </section>
+
+    <!-- Quiet In-App Alert Banner (only shown when due/overdue active subscriptions exist) -->
+    <section class="due-banner hidden" id="dueBanner" role="status" aria-live="polite">
+      <div class="due-banner-body">
+        <b id="dueBannerTitle">Есть напоминания</b>
+        <span id="dueBannerList"></span>
+      </div>
+      <button class="pill-btn pill-sm" id="dueBannerBtn" type="button">Показать</button>
+    </section>
+
+    <!-- Tabs & Search -->
+    <section class="toolbar">
+      <nav class="tabs" role="tablist" aria-label="Фильтр подписок">
+        <button class="tab active" data-tab="all" role="tab" aria-selected="true" type="button">Все</button>
+        <button class="tab" data-tab="soon" role="tab" aria-selected="false" type="button">Скоро</button>
+        <button class="tab" data-tab="active" role="tab" aria-selected="false" type="button">Активные</button>
+        <button class="tab" data-tab="inactive" role="tab" aria-selected="false" type="button">Отключённые</button>
+      </nav>
+      <div class="search-wrap">
+        <svg class="search-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <circle cx="11" cy="11" r="7"></circle>
+          <line x1="20" y1="20" x2="16.2" y2="16.2"></line>
+        </svg>
+        <input id="searchInput" type="search" placeholder="Поиск по названию или заметке..." autocomplete="off" />
+      </div>
+    </section>
+
+    <!-- Subscription Cards List -->
+    <main class="sub-list" id="subList" aria-label="Список подписок"></main>
+
+    <!-- Empty state -->
+    <section class="empty-state hidden" id="emptyState">
+      <div class="empty-title" id="emptyTitle">Пока пусто</div>
+      <div class="empty-sub" id="emptySub">Добавь подписку и укажи дату напоминания.</div>
+      <button class="pill-btn pill-accent" id="emptyAddBtn" type="button">+ Добавить подписку</button>
+    </section>
+
+    <footer class="desktop-footer">Alt+N — новая подписка · / — поиск · Esc — закрыть</footer>
+  </div>
+
+  <!-- Add / Edit Subscription Modal -->
+  <div class="modal-backdrop hidden" id="subModal" role="dialog" aria-modal="true" aria-labelledby="subModalTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 id="subModalTitle">Новая подписка</h2>
+        <button class="icon-btn icon-sm" id="subModalClose" type="button" aria-label="Закрыть">✕</button>
+      </div>
+      <form id="subForm" class="form-grid" novalidate>
+        <input type="hidden" id="subId" />
+
+        <label class="field span-2">
+          <span>Название</span>
+          <input id="subName" type="text" placeholder="Например: Spotify, Antigravity, Tele2" maxlength="80" required />
+        </label>
+
+        <label class="field">
+          <span>Дата напоминания</span>
+          <input id="subDate" type="date" />
+        </label>
+
+        <label class="field">
+          <span>Когда напомнить</span>
+          <select id="subLead">
+            <option value="0">В этот день</option>
+            <option value="1">За 1 день</option>
+            <option value="3">За 3 дня</option>
+            <option value="7">За 7 дней</option>
+          </select>
+        </label>
+
+        <label class="field">
+          <span>Повтор</span>
+          <select id="subCycle">
+            <option value="none">Один раз</option>
+            <option value="monthly">Каждый месяц</option>
+            <option value="yearly">Каждый год</option>
+          </select>
+        </label>
+
+        <label class="field">
+          <span>Сумма (необязательно)</span>
+          <div class="price-row">
+            <input id="subPrice" type="number" step="0.01" min="0" inputmode="decimal" placeholder="0" />
+            <select id="subCurrency" aria-label="Валюта">
+              <option value="₸">₸</option>
+              <option value="$">$</option>
+              <option value="₽">₽</option>
+              <option value="€">€</option>
+            </select>
+          </div>
+        </label>
+
+        <label class="field span-2">
+          <span>Заметка (тариф, карта, комментарий)</span>
+          <textarea id="subNote" rows="2" placeholder="Например: списывается с Kaspi, семейный план" maxlength="300"></textarea>
+        </label>
+
+        <div class="toggle-line span-2">
+          <div>
+            <b>Активна</b>
+            <span>Если выключить, подписка уйдёт в «Отключённые» без уведомлений</span>
+          </div>
+          <button type="button" class="switch on" id="subActiveSwitch" role="switch" aria-checked="true" aria-label="Статус активности"></button>
+        </div>
+
+        <div class="modal-actions span-2">
+          <button type="button" class="pill-btn danger-btn hidden" id="subDeleteBtn">Удалить</button>
+          <div class="spacer"></div>
+          <button type="button" class="pill-btn hidden" id="subIcsBtn" title="Скачать напоминание .ics в системный календарь">В календарь (.ics)</button>
+          <button type="button" class="pill-btn" id="subCancelBtn">Отмена</button>
+          <button type="submit" class="pill-btn pill-accent">Сохранить</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Settings & Backup Modal -->
+  <div class="modal-backdrop hidden" id="menuModal" role="dialog" aria-modal="true" aria-labelledby="menuModalTitle">
+    <div class="modal modal-narrow">
+      <div class="modal-head">
+        <h2 id="menuModalTitle">Настройки</h2>
+        <button class="icon-btn icon-sm" id="menuModalClose" type="button" aria-label="Закрыть">✕</button>
+      </div>
+
+      <div class="settings-block">
+        <div class="settings-label">Оттенок фона</div>
+        <div class="surface-picker" id="surfacePicker">
+          <button type="button" class="chip-opt" data-surface="matte">Матовый</button>
+          <button type="button" class="chip-opt" data-surface="graphite">Графит</button>
+          <button type="button" class="chip-opt" data-surface="warm">Тёплый</button>
+        </div>
+      </div>
+
+      <div class="settings-block">
+        <div class="settings-label">Уведомления</div>
+        <p class="settings-note" id="notifyHelp">
+          Браузерные уведомления срабатывают, когда приложение открывается или проверяется в фоне. Для надёжного сигнала даже при закрытом приложении нажми «В календарь (.ics)» внутри карточки подписки.
+        </p>
+        <div class="btn-row">
+          <button type="button" class="pill-btn pill-accent" id="enableNotifyBtn">Включить уведомления</button>
+          <button type="button" class="pill-btn" id="testNotifyBtn">Тест</button>
+        </div>
+      </div>
+
+      <div class="settings-block">
+        <div class="settings-label">Резервная копия</div>
+        <div class="btn-row">
+          <button type="button" class="pill-btn" id="exportBtn">Экспорт JSON</button>
+          <label class="pill-btn file-btn">
+            Импорт JSON
+            <input id="importInput" type="file" accept="application/json,.json" hidden />
+          </label>
+        </div>
+      </div>
+
+      <div class="settings-block">
+        <div class="settings-label">Сброс списка</div>
+        <div class="btn-row">
+          <button type="button" class="pill-btn" id="seedMissingBtn">Добавить Spotify / Antigravity / Tele2</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="./db.js?v=3"></script>
+  <script src="./app.js?v=3"></script>
+</body>
+</html>
